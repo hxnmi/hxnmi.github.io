@@ -185,3 +185,34 @@ window.addEventListener('scroll', () => {
         updateOverlayPosition(hoveredItem);
     }
 });
+
+// =======================
+// Lazy Video Playback
+// =======================
+// Videos use preload="none" and only fetch/play while on screen.
+// Hidden sections (display: none) report as not intersecting, so their
+// videos pause automatically when switching between Work and Learn.
+const gridVideos = document.querySelectorAll('video');
+const visibleVideos = new Set();
+
+const videoObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) {
+            visibleVideos.add(entry.target);
+            entry.target.play().catch(() => { });
+        } else {
+            visibleVideos.delete(entry.target);
+            entry.target.pause();
+        }
+    });
+}, { rootMargin: '300px 0px', threshold: 0.15 });
+
+gridVideos.forEach(video => videoObserver.observe(video));
+
+document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+        gridVideos.forEach(video => video.pause());
+    } else {
+        visibleVideos.forEach(video => video.play().catch(() => { }));
+    }
+});
